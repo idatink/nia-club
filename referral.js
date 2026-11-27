@@ -49,13 +49,17 @@
   if (!myCode) { myCode = newCode(); set('nia_ref', myCode); }
 
   function inviteLink() {
-    return CONFIG.site + '?ref=' + myCode + '&utm_source=friend' + CONFIG.anchor;
+    return CONFIG.site + 'invite/?ref=' + myCode + '&utm_source=friend';
   }
 
-  function shareText() {
-    return "I've joined NIA CLUB, a new longevity membership starting in the Chilterns. " +
-      "It's free to join. Use my link and we both get " + CONFIG.value +
-      ' in NIA points to spend with partners once you make your first booking: ' + inviteLink();
+  // WhatsApp shows *text* in bold; email gets the same message without the stars.
+  function shareText(plain) {
+    var b = plain ? '' : '*';
+    return b + 'You\u2019re invited to NIA CLUB' + b + '\n\n' +
+      'I\u2019ve joined as a founding member: one longevity membership for saunas, clinics, testing and recovery in the Chilterns, with points you can spend anywhere in the network.\n\n' +
+      '\u2192 Free to join\n' +
+      '\u2192 We both get ' + b + CONFIG.value + ' in NIA points' + b + ' once you make your first booking\n\n' +
+      inviteLink();
   }
 
   // The page's own "Copy link to share" button (shown after joining).
@@ -154,7 +158,7 @@
       '<div class="nia-row">' +
       '<a class="nia-btn nia-sec" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">WhatsApp</a>' +
       '<a class="nia-btn nia-sec" href="mailto:?subject=' + encodeURIComponent('Join NIA CLUB with me') +
-      '&body=' + encodeURIComponent(text) + '">Email</a>' +
+      '&body=' + encodeURIComponent(shareText(true)) + '">Email</a>' +
       (navigator.share ? '<button class="nia-sec" data-a="share">More</button>' : '') +
       '</div>' +
       '<details><summary>How invite points work</summary><ul>' +
@@ -180,7 +184,7 @@
     });
     var shareBtn = panel.querySelector('[data-a="share"]');
     if (shareBtn) shareBtn.addEventListener('click', function () {
-      navigator.share({ title: 'NIA CLUB', text: text.replace(' ' + link, ''), url: link }).catch(function () {});
+      navigator.share({ title: 'NIA CLUB', text: shareText(true).replace('\n\n' + link, ''), url: link }).catch(function () {});
     });
     document.addEventListener('keydown', function esc(e) {
       if (e.key === 'Escape') { closePanel(); document.removeEventListener('keydown', esc); }
