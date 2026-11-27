@@ -77,13 +77,13 @@
     '.nia-inv.on,.nia-inv-back.on{opacity:1}.nia-inv.on{transform:translate(-50%,0)}' +
     '.nia-inv h3{font-family:Italiana,serif;font-weight:400;font-size:30px;line-height:1.1;margin:0 28px 8px 0;-webkit-text-stroke:.016em currentColor}' +
     '.nia-inv p{margin:0 0 16px;color:#4A524C;font-size:15px;line-height:1.5}' +
-    '.nia-inv .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4A524C;margin:0 0 6px}' +
-    '.nia-inv .row{display:flex;gap:8px;margin-bottom:12px}' +
+    '.nia-inv .nia-lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4A524C;margin:0 0 6px}' +
+    '.nia-inv .nia-row{display:flex;gap:8px;margin-bottom:12px}' +
     '.nia-inv input{flex:1;min-width:0;border:1px solid rgba(28,35,33,.18);border-radius:999px;padding:11px 14px;font:inherit;font-size:14px;background:#fff;color:#1C2321}' +
-    '.nia-inv button,.nia-inv a.btn{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}' +
-    '.nia-inv .pri{background:#B8410E;color:#fff}' +
-    '.nia-inv .sec{background:#1C2321;color:#fff;flex:1}' +
-    '.nia-inv .x{position:absolute;top:12px;right:12px;background:transparent;color:#4A524C;font-size:22px;padding:6px 10px}' +
+    '.nia-inv button,.nia-inv a.nia-btn{border:0;border-radius:999px;padding:11px 18px!important;min-height:44px;line-height:1.2;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}' +
+    '.nia-inv .nia-pri{background:#B8410E;color:#fff}' +
+    '.nia-inv .nia-sec{background:#1C2321;color:#fff;flex:1}' +
+    '.nia-inv .nia-x{position:absolute;top:12px;right:12px;background:transparent;color:#4A524C;font-size:22px;padding:6px 10px}' +
     '.nia-inv details{margin-top:8px;font-size:12.5px;color:#4A524C;line-height:1.5}' +
     '.nia-inv summary{cursor:pointer}.nia-inv ul{padding-left:18px;margin:8px 0 0}' +
     '.nia-inv button:focus-visible,.nia-inv a:focus-visible{outline:2px solid #1AA7B8;outline-offset:2px}' +
@@ -144,18 +144,18 @@
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'nia-inv-h');
     panel.innerHTML =
-      '<button class="x" aria-label="Close">×</button>' +
+      '<button class="nia-x" aria-label="Close">×</button>' +
       '<h3 id="nia-inv-h">You’re in. Now bring a friend.</h3>' +
       '<p>Invite a friend. You both get <b>' + CONFIG.value + ' in NIA points</b> (' + PTS +
       ' points) to spend anywhere in NIA, once your friend makes their first booking.</p>' +
-      '<div class="lbl">Your invite link</div>' +
-      '<div class="row"><input readonly aria-label="Your invite link" value="' + link + '">' +
-      '<button class="pri" data-a="copy">Copy</button></div>' +
-      '<div class="row">' +
-      '<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">WhatsApp</a>' +
-      '<a class="btn sec" href="mailto:?subject=' + encodeURIComponent('Join NIA CLUB with me') +
+      '<div class="nia-lbl">Your invite link</div>' +
+      '<div class="nia-row"><input readonly aria-label="Your invite link" value="' + link + '">' +
+      '<button class="nia-pri" data-a="copy">Copy</button></div>' +
+      '<div class="nia-row">' +
+      '<a class="nia-btn nia-sec" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">WhatsApp</a>' +
+      '<a class="nia-btn nia-sec" href="mailto:?subject=' + encodeURIComponent('Join NIA CLUB with me') +
       '&body=' + encodeURIComponent(text) + '">Email</a>' +
-      (navigator.share ? '<button class="sec" data-a="share">More</button>' : '') +
+      (navigator.share ? '<button class="nia-sec" data-a="share">More</button>' : '') +
       '</div>' +
       '<details><summary>How invite points work</summary><ul>' +
       '<li>You and your friend each get ' + PTS + ' points (' + CONFIG.value + ') when your friend joins using your link and then makes their first paid booking through NIA.</li>' +
@@ -170,7 +170,7 @@
     document.body.appendChild(panel);
     requestAnimationFrame(function () { back.classList.add('on'); panel.classList.add('on'); });
 
-    panel.querySelector('.x').addEventListener('click', closePanel);
+    panel.querySelector('.nia-x').addEventListener('click', closePanel);
     var copyBtn = panel.querySelector('[data-a="copy"]');
     copyBtn.addEventListener('click', function () {
       var input = panel.querySelector('input');
