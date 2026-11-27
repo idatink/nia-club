@@ -1,18 +1,14 @@
 /*
  * NIA CLUB — invite a friend (referral.js)
- * Drop-in for niaclub.net. Add before </body> in index.html:
+ * Add before </body> in index.html, after dc.js:
  *   <script src="referral.js" defer></script>
  *
- * What it does
- * 1. Every visitor gets a random invite code (e.g. K7P3QX), kept in their browser.
- * 2. A friend's link  https://niaclub.net/?ref=K7P3QX#join  opens the page at the
- *    join form, with a banner saying who invited them is getting points too.
- * 3. Every Web3Forms form gets two hidden fields, so each sign-up email shows:
- *      referred_by  = the code of the friend who invited them (blank if none)
- *      invite_code  = this person's own code (for when they invite others)
- * 4. After a successful join, a panel shows their invite link with
- *    Copy, WhatsApp, Email and Share buttons.
- *
+ * Works with the page's own referral code:
+ * - the page already sends referred_by (from ?ref=) and member_share_code in every
+ *   Web3Forms email; this script uses the same code (localStorage "nia_ref").
+ * - Invited friends see a banner above the join form.
+ * - When someone joins, and whenever they press "Copy link to share", a panel shows
+ *   their link with the GBP50 offer, Copy, WhatsApp, Email and the terms.
  * No cookies, no tracking pixels, no personal data in the link.
  */
 (function () {
@@ -26,12 +22,11 @@
     maxShare: '25%',      // most of any one booking that points can pay for
     site: 'https://niaclub.net/',
     anchor: '#join',
-    company: '[Company name] Ltd'
+    company: 'NIA CLUB'
   };
 
   var PTS = CONFIG.points.toLocaleString('en-GB');
-
-  var ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
+  var ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -43,20 +38,18 @@
     return out;
   }
 
-  function clean(c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); }
+  function clean(c) { return (c || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12); }
 
   var params = new URLSearchParams(location.search);
   var refFromUrl = clean(params.get('ref'));
 
-  var myCode = get('nia_code');
-  if (!myCode) { myCode = newCode(); set('nia_code', myCode); }
-
-  var referredBy = refFromUrl || get('nia_ref') || '';
-  if (referredBy === myCode) referredBy = '';          // can't invite yourself
-  if (refFromUrl && refFromUrl !== myCode) set('nia_ref', refFromUrl);
+  // Same key the page already uses for its share code (sent as member_share_code),
+  // so the link we show always matches the code in the sign-up email.
+  var myCode = clean(get('nia_ref'));
+  if (!myCode) { myCode = newCode(); set('nia_ref', myCode); }
 
   function inviteLink() {
-    return CONFIG.site + '?ref=' + myCode + '&utm_source=friend&utm_medium=invite' + CONFIG.anchor;
+    return CONFIG.site + '?ref=' + myCode + '&utm_source=friend' + CONFIG.anchor;
   }
 
   function shareText() {
@@ -65,60 +58,16 @@
       ' in NIA points to spend with partners once you make your first booking: ' + inviteLink();
   }
 
-  /* ---------- Hidden fields on every Web3Forms form ---------- */
-  function isW3F(form) {
-    return /web3forms\.com/.test(form.getAttribute('action') || '') ||
-      !!form.querySelector('input[name="access_key"]');
-  }
-
-  function addHidden(form, name, value) {
-    var el = form.querySelector('input[name="' + name + '"]');
-    if (!el) {
-      el = document.createElement('input');
-      el.type = 'hidden';
-      el.name = name;
-      form.appendChild(el);
-    }
-    el.value = value;
-  }
-
-  function tagForm(form) {
-    if (!isW3F(form)) return;
-    addHidden(form, 'referred_by', referredBy);
-    addHidden(form, 'invite_code', myCode);
-    // Only used if the form posts without JavaScript: come back and show the invite panel.
-    if (!form.querySelector('input[name="redirect"]') && form.querySelector('input[type="email"]')) {
-      addHidden(form, 'redirect', CONFIG.site + '?joined=1' + CONFIG.anchor);
-    }
-  }
-
-  var lastWasJoin = false;
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form || !isW3F(form)) return;
-    tagForm(form);
-    lastWasJoin = !!form.querySelector('input[type="email"]');
-  }, true); // capture: runs before the page's own submit handler builds its FormData
-
-  /* ---------- Spot a successful join (page sends forms with fetch) ---------- */
-  if (window.fetch) {
-    var origFetch = window.fetch;
-    window.fetch = function (input) {
-      var url = typeof input === 'string' ? input : (input && input.url) || '';
-      var p = origFetch.apply(this, arguments);
-      if (url.indexOf('web3forms.com') !== -1 && lastWasJoin) {
-        lastWasJoin = false;
-        p.then(function (r) {
-          if (r.ok) { set('nia_joined', '1'); setTimeout(showPanel, 900); }
-        }).catch(function () {});
-      }
-      return p;
-    };
+  // The page's own "Copy link to share" button (shown after joining).
+  function isShareButton(el) {
+    if (!el || el.tagName !== 'BUTTON') return false;
+    var t = (el.textContent || '').trim();
+    return t === 'Copy link to share' || t === 'Link copied';
   }
 
   /* ---------- Styles ---------- */
   var css =
-    '.nia-ref-banner{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:rgba(143,216,180,.28);' +
+    '.nia-ref-banner{max-width:640px;box-sizing:border-box;margin:0 0 -6px;padding:12px 16px;border-radius:16px;background:rgba(143,216,180,.28);' +
     'color:#1C2321;font:inherit;font-size:15px;line-height:1.45}' +
     '.nia-ref-banner b{font-weight:600}' +
     '.nia-inv-back{position:fixed;inset:0;background:rgba(15,46,30,.45);z-index:9998;opacity:0;transition:opacity .25s}' +
@@ -149,21 +98,19 @@
   }
 
   /* ---------- Banner for invited friends ---------- */
-  function showBanner() {
-    if (!refFromUrl || refFromUrl === myCode || get('nia_joined')) return;
-    var form = document.querySelector(CONFIG.anchor + ' form') ||
-      Array.prototype.filter.call(document.querySelectorAll('form'), isW3F)[0];
-    if (!form || form.querySelector('.nia-ref-banner')) return;
+  function placeBanner() {
+    if (!refFromUrl || refFromUrl === myCode) return;
+    var form = document.querySelector('form[aria-label="Join NIA CLUB"]') ||
+      document.querySelector('form[aria-label="Join NIA CLUB as a founding member"]');
+    var old = document.querySelector('.nia-ref-banner');
+    if (!form) { if (old) old.remove(); return; }   // they've joined: no banner
+    if (old) return;
     var b = document.createElement('div');
     b.className = 'nia-ref-banner';
     b.setAttribute('role', 'note');
     b.innerHTML = '<b>A friend invited you.</b> Join free and you’ll both get ' +
       CONFIG.value + ' in NIA points (' + PTS + ' points) once you make your first booking.';
-    form.insertBefore(b, form.firstChild);
-    if (window.matchMedia && matchMedia('(pointer:fine)').matches) {
-      var first = form.querySelector('input[type="text"],input:not([type="hidden"])');
-      if (first) first.focus({ preventScroll: true });
-    }
+    form.parentNode.insertBefore(b, form);
   }
 
   /* ---------- Invite panel ---------- */
@@ -241,19 +188,38 @@
     copyBtn.focus();
   }
 
-  // Anyone can reopen the panel: a link to #invite, or any element with data-nia-invite.
   window.NIAInvite = { open: showPanel, code: function () { return myCode; }, link: inviteLink };
+
+  var autoShown = false;
+  function scan() {
+    placeBanner();
+    if (!autoShown) {
+      var btns = document.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        if (isShareButton(btns[i])) { autoShown = true; setTimeout(showPanel, 700); break; }
+      }
+    }
+  }
 
   function init() {
     addStyles();
-    Array.prototype.forEach.call(document.querySelectorAll('form'), tagForm);
-    showBanner();
-    if (params.get('joined') === '1') { set('nia_joined', '1'); showPanel(); }
-    else if (location.hash === '#invite') showPanel();
+    scan();
+    if (location.hash === '#invite') showPanel();
+    // The page re-draws itself, so keep the banner in place and spot the "you're in" step.
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; scan(); }, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+    // Open our panel from the page's share button and from #invite links.
     document.addEventListener('click', function (e) {
-      var t = e.target.closest && e.target.closest('[data-nia-invite],a[href="#invite"]');
-      if (t) { e.preventDefault(); showPanel(); }
-    });
+      var t = e.target.closest && e.target.closest('button,[data-nia-invite],a[href="#invite"]');
+      if (!t) return;
+      if (isShareButton(t) || t.hasAttribute('data-nia-invite') || t.getAttribute('href') === '#invite') {
+        e.preventDefault(); e.stopPropagation(); showPanel();
+      }
+    }, true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
