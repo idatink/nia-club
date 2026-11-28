@@ -317,7 +317,6 @@
     ['https://images.unsplash.com/photo-1546483875-ad9014c88eba?w=760&h=440&fit=crop&crop=top&auto=format&q=70', 'Strength training', 'Lift side by side'],
     ['https://images.unsplash.com/photo-1639772823849-6efbd173043c?w=760&h=440&fit=crop&auto=format&q=70', 'ApoB, Lp(a) and HbA1c', 'Blood tests that show where you stand'],
     ['https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=760&h=440&fit=crop&auto=format&q=70', 'Protein-first nutrition', 'Dietitian sessions for two'],
-    ['https://images.unsplash.com/photo-1522587750645-7e0e798b2b59?w=760&h=440&fit=crop&auto=format&q=70', 'Sleep', 'Coaching for deeper, steadier nights'],
     ['images/hand.jpg', 'Cold plunge', 'Then the cold, side by side']
   ];
 
