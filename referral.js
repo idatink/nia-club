@@ -103,7 +103,7 @@
     '.nia-gift .nia-amt small{font-family:"Schibsted Grotesk",sans-serif;font-size:15px;font-weight:500;margin-left:8px;letter-spacing:0;-webkit-text-stroke:0}',
     '.nia-gift .nia-sub{position:relative;font-size:13px;opacity:.8;margin-top:6px}',
     /* welcome card (invited friend) */
-    '.nia-welcome{position:fixed;z-index:9990;left:24px;bottom:24px;width:380px;max-width:calc(100% - 32px);background:var(--nia-bg);border-radius:26px;padding:22px;box-shadow:0 24px 60px -20px rgba(13,30,58,.45);transition:opacity .3s,transform .3s}',
+    '.nia-welcome{position:fixed;z-index:9990;left:24px;bottom:24px;width:340px;max-width:calc(100% - 32px);background:var(--nia-bg);border-radius:26px;padding:22px;box-shadow:0 24px 60px -20px rgba(13,30,58,.45);transition:opacity .3s,transform .3s}',
     '.nia-welcome .nia-h{font-size:30px;line-height:1.1;margin:14px 0 8px}',
     '.nia-welcome p.nia-txt{margin:0 0 16px;font-size:15px;line-height:1.5;color:var(--nia-grey)}',
     '.nia-welcome .nia-btn{width:100%}',
@@ -203,6 +203,10 @@
       if (claimed) { showPanel(); return; }
       chip.classList.add('nia-hide'); welcome.classList.remove('nia-hide');
       welcome.querySelector('[data-a="claim"]').focus();
+    });
+    // Clicking into the page's join form tucks the card away so nothing covers it.
+    document.addEventListener('focusin', function (e) {
+      if (!welcome.classList.contains('nia-hide') && e.target.closest && e.target.closest('#dc-root form')) collapse(false);
     });
     setChip();
   }
