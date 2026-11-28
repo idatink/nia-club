@@ -68,7 +68,7 @@
 
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function inviteLink() { return CONFIG.site + 'invite/?ref=' + myCode + '&utm_source=friend&v=2'; }   // v=2: fresh URL so WhatsApp shows the new card
+  function inviteLink() { return CONFIG.site + 'invite/?ref=' + myCode + '&utm_source=friend&v=3'; }   // v=3: fresh URL so WhatsApp fetches the current card
 
   // WhatsApp shows *text* in bold; email gets the same message without the stars.
   function shareText(plain) {
