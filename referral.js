@@ -264,7 +264,8 @@
     '.nia-welcome.on{transform:translateY(0)}',
     '.nia-welcome .nia-h.nia-title{font-size:30px}',
     '.nia-rings{width:164px;height:164px}',
-    '.nia-slide{height:172px}',
+    '.nia-slide{height:158px}',
+    '.nia-welcome .nia-body{max-width:none;margin-bottom:14px}',
     '.nia-welcome .nia-amount .nia-num{font-size:36px}',
     '.nia-chip{left:12px;right:auto;bottom:auto;top:calc(80px + env(safe-area-inset-top))}',
     '.nia-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}',
@@ -302,22 +303,22 @@
 
   var closeSvg = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>';
 
-  // What friends can put their points towards, together, led by the five longevity
-  // pillars (exercise first). Activity names only: no partner names, places or prices
+  // What friends can put their points towards, together. Opens with what appeals most
+  // to women 30-50 (red light, collagen, pilates, sauna), then the longevity pillars. Activity names only: no partner names, places or prices
   // (none are signed yet). Photos: the site's own, plus free Unsplash-licence photos.
   var SLIDES = [
+    ['images/redlight.jpg', 'Infrared and red light', 'Recovery sessions for two'],
+    ['https://images.unsplash.com/photo-1732901379250-03be48f04241?w=760&h=440&fit=crop&auto=format&q=70', 'Collagen and supplements', 'Vetted brands at member prices'],
+    ['https://images.unsplash.com/photo-1747240549807-fc3962949818?w=760&h=440&fit=crop&auto=format&q=70', 'Pilates and mobility', 'Balance and control, for the long run'],
+    ['https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?w=760&h=440&fit=crop&auto=format&q=70', 'Wood-fired sauna', 'Warm up together'],
+    ['images/redface.jpg', 'Red light facials', 'Skin sessions, booked together'],
     ['https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=760&h=440&fit=crop&auto=format&q=70', 'Zone 2 rides', 'Steady enough to chat the whole way'],
     ['https://images.unsplash.com/photo-1723117417817-a122a6d202d5?w=760&h=440&fit=crop&auto=format&q=70', 'VO\u2082 max testing', 'Find your number, then train it together'],
     ['https://images.unsplash.com/photo-1546483875-ad9014c88eba?w=760&h=440&fit=crop&crop=top&auto=format&q=70', 'Strength training', 'Lift side by side'],
-    ['https://images.unsplash.com/photo-1747240549807-fc3962949818?w=760&h=440&fit=crop&auto=format&q=70', 'Pilates and mobility', 'Balance and control, for the long run'],
     ['https://images.unsplash.com/photo-1639772823849-6efbd173043c?w=760&h=440&fit=crop&auto=format&q=70', 'ApoB, Lp(a) and HbA1c', 'Blood tests that show where you stand'],
     ['https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=760&h=440&fit=crop&auto=format&q=70', 'Protein-first nutrition', 'Dietitian sessions for two'],
-    ['https://images.unsplash.com/photo-1624362772755-4d5843e67047?w=760&h=440&fit=crop&auto=format&q=70', 'Vetted supplements', 'Omega-3 and vitamin D at member prices'],
     ['https://images.unsplash.com/photo-1522587750645-7e0e798b2b59?w=760&h=440&fit=crop&auto=format&q=70', 'Sleep', 'Coaching for deeper, steadier nights'],
-    ['https://images.unsplash.com/photo-1728404259075-209cfb5bb89c?w=760&h=440&fit=crop&auto=format&q=70', 'Wood-fired sauna', 'Warm up together'],
-    ['images/hand.jpg', 'Cold plunge', 'Then the cold, side by side'],
-    ['images/redlight.jpg', 'Infrared and red light', 'Recovery sessions for two'],
-    ['images/redface.jpg', 'Red light facials', 'Skin sessions, booked together']
+    ['images/hand.jpg', 'Cold plunge', 'Then the cold, side by side']
   ];
 
   function carouselHtml() {
@@ -366,7 +367,7 @@
       carouselHtml() +
       '<div class="nia-amount"><p class="nia-h"><span class="nia-num">' + esc(REWARD) + '</span></p><p class="nia-soft">in NIA points each, to put towards these together</p></div>' +
       '<h2 class="nia-h nia-title" id="nia-w-h">You’re invited to NIA CLUB.</h2>' +
-      '<p class="nia-body nia-soft">A longevity membership starting in the Chilterns. Join free; your points arrive after your first booking. Points aren’t cash.</p>' +
+      '<p class="nia-body nia-soft">A longevity club starting in the Chilterns. No subscription, just one network of clinics, services and products that rewards your routine. Points come after your first booking.</p>' +
       promoLine(true) +
       '<form class="nia-form" novalidate>' +
       '<label class="nia-field"><span class="nia-sr">First name</span><input name="first_name" type="text" autocomplete="given-name" placeholder="First name" required></label>' +
