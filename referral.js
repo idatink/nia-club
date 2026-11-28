@@ -27,7 +27,8 @@
     maxFriends: 6,         // one per petal of the flower
     maxShare: '25%',       // most of any one booking that points can pay for
     site: 'https://niaclub.net/',
-    company: 'NIA CLUB'
+    company: 'NIA CLUB',
+    w3fKey: 'd5383a9a-fc20-4051-81b6-bc2d7bc965d0'   // the site's public Web3Forms key
   };
   var PROMO = {
     name: 'Black Friday weekend',
@@ -98,6 +99,26 @@
       '</svg>';
   }
 
+  // The hero's seven rings, opening out from the centre, slowly turning, with dots
+  // running round them. Same motion as the top of the homepage. viewBox -60 -60 1120 1120.
+  function heroRings(id) {
+    var off = [[0, 0], [190, 0], [95, 164.5], [-95, 164.5], [-190, 0], [-95, -164.5], [95, -164.5]];
+    var dots = { 1: [800, 500, ''], 3: [200, 500, 'animation-duration:58s;animation-direction:reverse'], 6: [500, 200, 'animation-duration:52s'] };
+    var g = '';
+    for (var i = 0; i < off.length; i++) {
+      var d = dots[i];
+      g += '<g class="nia-rp" style="--dx:' + off[i][0] + 'px;--dy:' + off[i][1] + 'px;animation-delay:' + (i * 0.15).toFixed(2) + 's">' +
+        '<circle cx="500" cy="500" r="300"/>' +
+        (d ? '<g class="nia-rd" style="' + d[2] + '"><circle cx="' + d[0] + '" cy="' + d[1] + '" r="70" class="nia-rh" filter="url(#' + id + 's)"/><circle cx="' + d[0] + '" cy="' + d[1] + '" r="26" class="nia-rc"/></g>' : '') +
+        '</g>';
+    }
+    return '<svg class="nia-rings" viewBox="-60 -60 1120 1120" aria-hidden="true">' +
+      '<defs><filter id="' + id + 's" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>' +
+      '<filter id="' + id + 'g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="34" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b2"/>' +
+      '<feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      '<g class="nia-rf"><g class="nia-rb" filter="url(#' + id + 'g)">' + g + '</g></g></svg>';
+  }
+
   // The seven-circle flower: centre is you, six petals for friends.
   function flower(lit, size) {
     var r = 30, c = 50, s = '';
@@ -154,12 +175,35 @@
     '.nia-amount .nia-h{font-size:52px;line-height:1;color:var(--n-bg)}',
     '.nia-amount p{font-size:14px;margin-top:4px}',
     // welcome card
-    '.nia-welcome{position:fixed;z-index:9990;left:24px;bottom:24px;width:360px;max-width:calc(100% - 32px);border-radius:28px;padding:26px 24px 22px;box-shadow:0 30px 60px -24px rgba(13,30,58,.65),0 2px 6px rgba(13,30,58,.25);transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .35s cubic-bezier(.16,1,.3,1)}',
+    '.nia-wback{z-index:9995}',
+    '.nia-welcome{position:fixed;z-index:9996;left:50%;top:50%;width:400px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;border-radius:28px;padding:28px 26px 22px;box-shadow:0 40px 90px -30px rgba(13,30,58,.75);opacity:0;transform:translate(-50%,-47%);transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}',
+    '.nia-welcome.on{opacity:1;transform:translate(-50%,-50%)}',
     '.nia-welcome .nia-h.nia-title{font-size:32px;line-height:1.08;margin:18px 0 10px;text-align:center}',
     '.nia-welcome .nia-body{font-size:15px;line-height:1.55;text-align:center;margin:0 auto 18px;max-width:30ch}',
     '.nia-welcome .nia-btn{width:100%}',
     '.nia-welcome .nia-fine{margin-top:12px;font-size:13px;text-align:center}',
-    '.nia-welcome.nia-hide{opacity:0;transform:translateY(18px);pointer-events:none}',
+    '.nia-welcome.nia-hide{display:none}',
+    '.nia-form{display:grid;gap:10px;margin:0}',
+    '.nia-field input{width:100%;height:52px;border:0;border-radius:999px;padding:0 20px;font:inherit;font-size:16px;color:var(--n-bg);background:rgba(247,246,242,.08);box-shadow:inset 0 0 0 1px rgba(247,246,242,.26);caret-color:var(--n-mint);outline:none}',
+    '.nia-field input::placeholder{color:rgba(247,246,242,.62)}',
+    '.nia-field input:focus{box-shadow:inset 0 0 0 2px var(--n-mint)}',
+    '.nia-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
+    '.nia-err{margin:0;font-size:14px;color:#F4A58A}',
+    '.nia-btn[disabled]{opacity:.7;cursor:default}',
+    '.nia-welcome .nia-fine a{color:var(--n-bg);text-underline-offset:3px}',
+    '.nia-welcome .nia-done{margin-top:10px}',
+    '.nia-rings{display:block;width:190px;height:190px;margin:-10px auto -6px;overflow:visible}',
+    '.nia-rings circle{fill:none;stroke:#fff;stroke-opacity:.92;stroke-width:1.3px;vector-effect:non-scaling-stroke}',
+    '.nia-rings .nia-rh{fill:#fff;fill-opacity:.55;stroke:none}.nia-rings .nia-rc{fill:#fff;stroke:none}',
+    '.nia-rf,.nia-rb,.nia-rp,.nia-rd{transform-box:view-box;transform-origin:500px 500px}',
+    '.nia-rf{animation:nia-spin 160s linear infinite}',
+    '.nia-rb{animation:nia-breathe 11s ease-in-out infinite alternate}',
+    '.nia-rp{opacity:0;animation:nia-open 3.4s cubic-bezier(.16,1,.3,1) forwards}',
+    '.nia-rd{animation:nia-spin 46s linear infinite}',
+    '@keyframes nia-spin{to{transform:rotate(360deg)}}',
+    '@keyframes nia-breathe{0%{transform:scale(.97)}100%{transform:scale(1.04)}}',
+    '@keyframes nia-open{0%{transform:translate(0,0) scale(.3);opacity:0}30%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}}',
+    '.nia-welcome .nia-h.nia-title{margin-top:12px}',
     '.nia-promo{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(228,232,122,.1);font-size:13.5px;line-height:1.45;color:var(--n-bg)}',
     '.nia-promo i{flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--n-lime)}',
     '.nia-promo b{font-weight:600;color:var(--n-lime)}',
@@ -200,15 +244,17 @@
     // page tweaks
     'body.nia-invited .mjoin,body.nia-member .mjoin{display:none!important}',
     '@media (max-width:760px){',
-    '.nia-welcome{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:28px 28px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom))}',
+    '.nia-welcome{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:94%;border-radius:28px 28px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(40px)}',
+    '.nia-welcome.on{transform:translateY(0)}',
     '.nia-welcome .nia-h.nia-title{font-size:30px}',
+    '.nia-rings{width:164px;height:164px}',
     '.nia-chip{left:12px;right:auto;bottom:auto;top:calc(80px + env(safe-area-inset-top))}',
     '.nia-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}',
     '.nia-sheet{top:auto;bottom:0;left:0;right:0;width:auto;max-height:94%;border-radius:30px 30px 0 0;padding:28px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(40px)}',
     '.nia-sheet.on{transform:translateY(0)}',
     '.nia-sheet .nia-h.nia-title{font-size:30px}',
     '}',
-    '@media (prefers-reduced-motion:reduce){.nia-ui,.nia-ui *,.nia-back{transition:none!important;animation:none!important}}'
+    '@media (prefers-reduced-motion:reduce){.nia-ui,.nia-ui *,.nia-back{transition:none!important;animation:none!important}.nia-rings .nia-rp{opacity:1;transform:translate(var(--dx),var(--dy))}}'
   ].join('');
 
   function addStyles() {
@@ -225,8 +271,10 @@
     return e;
   }
 
-  /* ---------- Invited friend: welcome card + chip ---------- */
-  var welcome, chip, claimed = false;
+  /* ---------- Invited friend: sign-up pop-up + chip ---------- */
+  // Order matters: the pop-up asks them to join first. Nothing says their place is
+  // saved until the sign-up has actually gone through.
+  var welcome, wback, chip, claimed = false, sending = false;
 
   function promoLine(forFriend) {
     if (!promoOn) return '';
@@ -234,68 +282,135 @@
       (forFriend ? 'Join by ' : 'Friends who join by ') + PROMO.endsText + ' and you both get ' + PROMO.value + ' in points, not ' + CONFIG.value + '.</span></p>';
   }
 
-  function buildWelcome() {
-    welcome = el('section', 'nia-ui nia-canvas nia-welcome');
-    welcome.setAttribute('aria-labelledby', 'nia-w-h');
-    welcome.innerHTML =
-      '<button class="nia-x" aria-label="Hide this invite">' +
-      '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button>' +
-      twoCircles('nia-w') +
+  var closeSvg = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>';
+
+  function joinHtml() {
+    return '<button class="nia-x" aria-label="Close">' + closeSvg + '</button>' +
+      heroRings('nia-w') +
       '<div class="nia-amount"><p class="nia-h"><span class="nia-num">' + esc(REWARD) + '</span></p><p class="nia-soft">in NIA points each, to spend across our partner network</p></div>' +
-      '<h2 class="nia-h nia-title" id="nia-w-h">Your friend saved you a place.</h2>' +
-      '<p class="nia-body nia-soft">Join NIA CLUB free as a founding member. Your points arrive after your first booking. Points aren’t cash.</p>' +
+      '<h2 class="nia-h nia-title" id="nia-w-h">You’re invited to NIA CLUB.</h2>' +
+      '<p class="nia-body nia-soft">Join free as a founding member. Your points arrive after your first booking. Points aren’t cash.</p>' +
       promoLine(true) +
-      '<button class="nia-btn nia-act" data-a="claim">Take your place</button>' +
-      '<p class="nia-fine nia-soft">Free to join · No card · Leave any time</p>';
+      '<form class="nia-form" novalidate>' +
+      '<label class="nia-field"><span class="nia-sr">First name</span><input name="first_name" type="text" autocomplete="given-name" placeholder="First name" required></label>' +
+      '<label class="nia-field"><span class="nia-sr">Email</span><input name="email" type="email" autocomplete="email" placeholder="Email" required></label>' +
+      '<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">' +
+      '<p class="nia-err" role="alert" hidden></p>' +
+      '<button class="nia-btn nia-act" type="submit">Join free and claim ' + esc(REWARD) + '</button>' +
+      '</form>' +
+      '<p class="nia-fine nia-soft">No card, no commitment. Leave any time. See our <a href="#privacy">privacy note</a>.</p>';
+  }
+
+  function doneHtml(name) {
+    return '<button class="nia-x" aria-label="Close">' + closeSvg + '</button>' +
+      heroRings('nia-d') +
+      '<h2 class="nia-h nia-title" id="nia-w-h">Your place is saved' + (name ? ', ' + esc(name) : '') + '.</h2>' +
+      '<p class="nia-body nia-soft">You’re a founding member. <span class="nia-num">' + esc(REWARD) + '</span> in NIA points is yours after your first booking, to spend across our partner network. We’ll email you when NIA opens near you.</p>' +
+      '<button class="nia-btn nia-act" data-a="share">Save a friend a place</button>' +
+      '<button class="nia-btn nia-line nia-done" data-a="close">Done</button>';
+  }
+
+  function buildWelcome() {
+    wback = el('div', 'nia-back nia-wback');
+    wback.addEventListener('click', function () { hideWelcome(); });
+    document.body.appendChild(wback);
+
+    welcome = el('section', 'nia-ui nia-canvas nia-welcome');
+    welcome.setAttribute('role', 'dialog');
+    welcome.setAttribute('aria-modal', 'true');
+    welcome.setAttribute('aria-labelledby', 'nia-w-h');
+    welcome.innerHTML = joinHtml();
     document.body.appendChild(welcome);
-
-    var pair = welcome.querySelector('.nia-pair');
-    if (!reduceMotion) {
-      pair.classList.add('nia-apart');
-      setTimeout(function () { pair.classList.remove('nia-apart'); }, 350);
-    }
-
-    welcome.querySelector('.nia-x').addEventListener('click', function () { collapse(false); });
-    welcome.querySelector('[data-a="claim"]').addEventListener('click', function () { collapse(true); });
+    wireJoin();
 
     chip = el('button', 'nia-ui nia-canvas nia-chip nia-hide');
     chip.type = 'button';
     document.body.appendChild(chip);
     chip.addEventListener('click', function () {
       if (claimed) { showSheet(); return; }
-      chip.classList.add('nia-hide'); welcome.classList.remove('nia-hide');
-      welcome.querySelector('[data-a="claim"]').focus();
-    });
-    // Clicking into the page's join form tucks the card away so nothing covers it.
-    document.addEventListener('focusin', function (e) {
-      if (!welcome.classList.contains('nia-hide') && e.target.closest && e.target.closest('#dc-root form')) collapse(false);
+      showWelcome();
     });
     setChip();
+    showWelcome();
+  }
+
+  function animatePair() {
+    var pair = welcome.querySelector('.nia-pair');
+    if (!pair || reduceMotion) return;
+    pair.classList.add('nia-apart');
+    setTimeout(function () { pair.classList.remove('nia-apart'); }, 350);
+  }
+
+  function showWelcome() {
+    chip.classList.add('nia-hide');
+    welcome.classList.remove('nia-hide');
+    setTimeout(function () { wback.classList.add('on'); welcome.classList.add('on'); }, 20);
+    animatePair();
+    var first = welcome.querySelector('input[name="first_name"]');
+    if (first && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(function () { first.focus(); }, 400);
+  }
+
+  function hideWelcome() {
+    welcome.classList.remove('on'); wback.classList.remove('on');
+    welcome.classList.add('nia-hide');
+    chip.classList.remove('nia-hide');
+  }
+
+  function wireJoin() {
+    welcome.querySelector('.nia-x').addEventListener('click', hideWelcome);
+    var form = welcome.querySelector('form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var err = form.querySelector('.nia-err');
+      var name = form.first_name.value.trim(), email = form.email.value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = !name ? 'Please add your first name.' : 'Please check your email address.';
+        err.hidden = false; (!name ? form.first_name : form.email).focus(); return;
+      }
+      if (form.botcheck.checked) return;
+      err.hidden = true; sending = true;
+      var btn = form.querySelector('button[type="submit"]'); var label = btn.textContent;
+      btn.textContent = 'Saving your place…'; btn.disabled = true;
+      var data = {
+        access_key: CONFIG.w3fKey, from_name: 'NIA CLUB website',
+        subject: 'New NIA founding member', form: 'Invite pop-up',
+        first_name: name, email: email,
+        channel: params.get('utm_source') || 'direct', campaign: params.get('utm_campaign') || '',
+        referred_by: refFromUrl, member_share_code: myCode,
+        invite_offer: promoOn ? PROMO.code : 'standard'
+      };
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          sending = false;
+          if (!(j && j.success)) throw new Error('fail');
+          joinedHere(name);
+        })
+        .catch(function () {
+          sending = false; btn.textContent = label; btn.disabled = false;
+          err.textContent = 'We couldn’t send that. Check your connection and try again.'; err.hidden = false;
+        });
+    });
+  }
+
+  function joinedHere(name) {
+    justJoined = true; autoShown = true; member = true; claimed = true;
+    set('nia_member', '1'); document.body.classList.add('nia-member');
+    setChip();
+    welcome.innerHTML = doneHtml(name);
+    animatePair();
+    welcome.querySelector('.nia-x').addEventListener('click', hideWelcome);
+    welcome.querySelector('[data-a="close"]').addEventListener('click', hideWelcome);
+    welcome.querySelector('[data-a="share"]').addEventListener('click', function () { hideWelcome(); showSheet(); });
+    welcome.querySelector('[data-a="share"]').focus();
   }
 
   function setChip() {
     if (!chip) return;
     chip.innerHTML = miniPair() + (claimed
       ? '<span>You’re in · <b>' + esc(REWARD) + ' in NIA points</b> after your first booking</span>'
-      : '<span>Your place is saved · <b>' + esc(REWARD) + ' in NIA points</b></span>');
-  }
-
-  function joinForm() {
-    return document.querySelector('form[aria-label="Join NIA CLUB"]') ||
-      document.querySelector('form[aria-label="Join NIA CLUB as a founding member"]');
-  }
-
-  function collapse(goToForm) {
-    welcome.classList.add('nia-hide');
-    chip.classList.remove('nia-hide');
-    if (goToForm) {
-      var f = joinForm();
-      if (f) {
-        f.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-        var first = f.querySelector('input[name="first_name"]');
-        if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 450);
-      }
-    }
+      : '<span>Claim your invite · <b>' + esc(REWARD) + ' in NIA points</b></span>');
   }
 
   /* ---------- Member: share sheet ---------- */
@@ -428,7 +543,7 @@
     if (justJoined) return;
     justJoined = true; member = true; set('nia_member', '1');
     document.body.classList.add('nia-member');
-    if (invited) { claimed = true; setChip(); if (welcome) { welcome.classList.add('nia-hide'); chip.classList.remove('nia-hide'); } }
+    if (invited) { claimed = true; setChip(); if (welcome && !welcome.classList.contains('nia-hide')) hideWelcome(); }
   }
 
   function scan() {
