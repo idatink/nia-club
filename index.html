@@ -736,7 +736,7 @@ class Component extends DCLogic {
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) {}
     if (reduce) { return; }
-    self._lifeOn = true;
+    self._lifeOn = true; self._boardVis = true; try { new IntersectionObserver(function (es) { self._boardVis = es[es.length - 1].isIntersecting; }).observe(el); } catch (err) {}
     self._pauseUntil = 0;
     var pause = function () { self._pauseUntil = Date.now() + 5000; };
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) { el.addEventListener(t, pause, { passive: true }); });
@@ -744,7 +744,7 @@ class Component extends DCLogic {
     var step = function (ts) {
       if (!el.isConnected) { self._lifeOn = false; return; }
       var dt = last ? Math.min(ts - last, 64) / 1000 : 0; last = ts;
-      if (!self._drag && Date.now() > self._pauseUntil && !document.hidden) {
+      if (!self._drag && Date.now() > self._pauseUntil && !document.hidden && self._boardVis) {
         ax += 16 * dt; ay += 7 * dt;
         var mx = Math.trunc(ax), my = Math.trunc(ay);
         if (mx) { el.scrollLeft += mx; ax -= mx; }
@@ -755,7 +755,7 @@ class Component extends DCLogic {
     window.requestAnimationFrame(step);
     var flipOne = function () {
       if (!el.isConnected) { return; }
-      if (Date.now() > self._pauseUntil && !document.hidden) {
+      if (Date.now() > self._pauseUntil && !document.hidden && self._boardVis) {
         var box = el.getBoundingClientRect();
         var vis = Array.prototype.filter.call(el.querySelectorAll('.flip[data-i]'), function (b) {
           var r = b.getBoundingClientRect();
@@ -763,13 +763,22 @@ class Component extends DCLogic {
         });
         if (vis.length) {
           var k = vis[Math.floor(Math.random() * vis.length)].getAttribute('data-i');
-          var m = Object.assign({}, self.state.flips); m[k] = true; self.setState({ flips: m });
-          setTimeout(function () { if (Date.now() < self._pauseUntil) { return; } var m2 = Object.assign({}, self.state.flips); delete m2[k]; self.setState({ flips: m2 }); }, 2600);
+          var m = Object.assign({}, self.state.flips); m[k] = true; self.quietFlip(m);
+          setTimeout(function () { if (Date.now() < self._pauseUntil) { return; } var m2 = Object.assign({}, self.state.flips); delete m2[k]; self.quietFlip(m2); }, 2600);
         }
       }
       setTimeout(flipOne, 3800);
     };
     setTimeout(flipOne, 2200);
+  }
+  // Flip board cards without re-rendering the whole page (a full render rebuilds ~5,500 elements).
+  quietFlip(m) {
+    this.state = Object.assign({}, this.state, { flips: m });
+    var b = document.querySelectorAll('#nia-board .flip[data-i]');
+    for (var i = 0; i < b.length; i++) {
+      var on = !!m[b[i].getAttribute('data-i')];
+      if ((b[i].getAttribute('aria-pressed') === 'true') !== on) { b[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }
   }
   renderVals() {
     var s = this.state || {};
@@ -918,7 +927,7 @@ class Component extends DCLogic {
         aria: (on && it[6]) ? it[1] + ': free for members, from ' + it[6] : on ? it[1] + ': member price £' + it[2] + ' for your first 3 visits, earns ' + (it[2] * 5) + ' points, or pay with ' + (it[2] * 100) + ' points' : it[1] + ', ' + it[0] + '. Show price and points',
         pos: 'left: ' + (tx * 1800 + sl.x) + 'px; top: ' + (ty * 1200 + sl.y) + 'px;',
         front: it[3] ? 'background: #1C2321; color: #FFFFFF; text-shadow: 0 1px 12px rgba(0,0,0,0.3);' : 'background: radial-gradient(80% 70% at 15% 10%, ' + it[4] + ' 0%, rgba(255,255,255,0) 70%), radial-gradient(80% 70% at 90% 95%, ' + it[5] + ' 0%, rgba(255,255,255,0) 70%), #F2F1EC; color: #1C2321;',
-        flip: function () { if (self._moved) { self._moved = false; return; } var m = Object.assign({}, self.state.flips); m[i] = !m[i]; self.setState({ flips: m }); }
+        flip: function () { if (self._moved) { self._moved = false; return; } var m = Object.assign({}, self.state.flips); m[i] = !m[i]; self.quietFlip(m); }
       });
     }); } }
     if (typeof document !== 'undefined' && !self._stickyOn) { self._stickyOn = true; setTimeout(function () { try { self.initSticky(); } catch (err) {} }, 0); }
