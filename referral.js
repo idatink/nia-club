@@ -176,6 +176,7 @@
     '.nia-amount p{font-size:14px;margin-top:4px}',
     // welcome card
     '.nia-back.nia-wback{z-index:9995}',
+    '.nia-back:not(.on){pointer-events:none;visibility:hidden}',
     '.nia-welcome{position:fixed;z-index:9996;left:50%;top:50%;width:400px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;border-radius:28px;padding:28px 26px 22px;box-shadow:0 40px 90px -30px rgba(13,30,58,.75);opacity:0;transform:translate(-50%,-47%);transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}',
     '.nia-welcome.on{opacity:1;transform:translate(-50%,-50%)}',
     '.nia-welcome .nia-h.nia-title{font-size:32px;line-height:1.08;margin:18px 0 10px;text-align:center}',
